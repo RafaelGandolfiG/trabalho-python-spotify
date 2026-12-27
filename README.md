@@ -15,7 +15,7 @@ python spotify.py
 
 Run the last command from the project directory so Python can find the data files and the `musicas/` folder. On Windows, you can use `py` in place of `python`.
 
-> **Use a test account.** The original program stores passwords in plain text. Use a made-up email and a disposable password. Keep personal credentials out of Git.
+> **Use a test account.** The program stores passwords in plain text. Use a made-up email and a disposable password. Keep personal credentials out of Git.
 
 ## Play your first track
 
@@ -36,49 +36,29 @@ Run the last command from the project directory so Python can find the data file
 
 When creating a playlist, enter one song title at a time. Type `0` to finish. You can add tracks from other artists later through **editar playlist**. Playlists, likes, and dislikes are shared across local accounts.
 
-## Local storage
+## TXT file storage
 
-Check the filenames in `spotify.py` to see which format your copy uses. The original implementation reads TXT files. The JSON migration changes the Python code and the data structure, so renaming the files alone will not convert them.
+The player keeps six plain-text files next to `spotify.py`. Each line holds one record. The audio files stay in the `musicas/` folder.
 
-| Data | Original files | JSON migration |
+| File | What each line contains | Example |
 | --- | --- | --- |
-| Local accounts | `usuarios.txt` | `usuarios.json` |
-| Artists | `artistas.txt` | `artistas.json` |
-| Track catalog | `musicas.txt` | `musicas.json` |
-| Playlists | `playlists.txt` | `playlists.json` |
-| Liked songs | `musicas_curtidas.txt` | `musicas_curtidas.json` |
-| Disliked songs | `musicas_descurtidas.txt` | `musicas_descurtidas.json` |
+| `usuarios.txt` | Email and password, separated by a comma | `demo@example.com,test-only` |
+| `artistas.txt` | Artist name and nationality | `Michael Jackson,americano` |
+| `musicas.txt` | Title, duration, artist, and MP3 filename | `Beat It,4:18;Michael Jackson/beat_it.mp3` |
+| `playlists.txt` | Playlist name followed by a list of titles | `Favorites: Beat It, Thriller` |
+| `musicas_curtidas.txt` | One liked track title | `Beat It` |
+| `musicas_descurtidas.txt` | One disliked track title | `Thriller` |
 
-### JSON format
+The program appends a line when you register an account, create a playlist, or rate a track. When you edit or delete a playlist, it rewrites `playlists.txt` with the updated list.
 
-The JSON version uses UTF-8 arrays. Each track links to a file inside `musicas/`. For example, this entry in `musicas.json` points to `musicas/beat_it.mp3`.
+### Add a track to the catalog
 
-```json
-[
-    {
-        "nome": "Beat It",
-        "duracao": "4:18",
-        "artista": "Michael Jackson",
-        "arquivo": "beat_it.mp3"
-    }
-]
-```
-
-Each playlist stores a name and a list of track titles.
-
-```json
-[
-    {
-        "nome": "Favorites",
-        "musicas": ["Beat It", "Thriller"]
-    }
-]
-```
-
-For a fresh JSON setup, populate the artist and track catalogs first. Use `[]` for empty account, playlist, like, and dislike files. Back up existing data before converting it.
+1. Place the MP3 file in `musicas/`.
+2. If the artist is new, add a line to `artistas.txt` using the format `artist,nationality`.
+3. Add a line to `musicas.txt` using the format `title,minutes:seconds;artist/filename.mp3`. Use the filename alone after the slash. The player adds the `musicas/` folder during playback.
 
 ## Troubleshooting
 
-- **File not found** — Run `python spotify.py` from the folder containing the script. Check that the catalog filename matches the MP3 filename, including capitalization.
-- **No matching song** — Copy the title exactly as listed, including punctuation. Leave out the duration.
-- **JSONDecodeError** — Check that the file contains valid JSON. An empty list is written as `[]`. A blank file is invalid.
+- **File not found** — Run `python spotify.py` from the project directory. Check that the MP3 filename in `musicas.txt` matches the file in `musicas/`, including capitalization.
+- **No matching song** — Enter the title exactly as listed, including punctuation. Leave out the duration.
+- **Catalog errors** — Remove blank lines and check the separators in `artistas.txt` and `musicas.txt` against the examples above.
